@@ -1,0 +1,12 @@
+**/pair_private.h
+build*/
+sdkconfig
+sdkconfig.*
+!sdkconfig.defaults
+*.elf
+*.bin
+*.map
+__pycache__/
+*.log
+*.pyc
+.vscode/

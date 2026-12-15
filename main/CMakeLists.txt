@@ -1,0 +1,12 @@
+idf_component_register(SRCS "bridge.c" INCLUDE_DIRS "."
+    REQUIRES esp_wifi esp_event esp_netif nvs_flash esp_driver_uart esp_timer esp_hw_support)
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/pair_private.h")
+    message(FATAL_ERROR "Run python pair.py with the STA addresses of A and B first")
+endif()
+if(BOARD_ROLE STREQUAL "A")
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE ROLE_A=1)
+elseif(BOARD_ROLE STREQUAL "B")
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE ROLE_A=0)
+else()
+    message(FATAL_ERROR "Pass -D BOARD_ROLE=A or -D BOARD_ROLE=B")
+endif()
