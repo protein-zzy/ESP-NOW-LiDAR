@@ -1,0 +1,30 @@
+name: Publish v0.1.0-rc1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-rc1.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'protein-zzy/ESP-NOW-LiDAR' && github.event.before == '89fa333d1e989ff86065f1263cb2b695e38e430e'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Publish the reviewed source commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          cat > notes.md <<'NOTES'
+          ## 双 ESP32-S3 无线激光雷达桥
+
+          - STL-50B2 每 9 帧组成一个 427 字节数据包，信道 6，ESP-NOW v2 加密单播。
+          - PC 工具同时接收点云、发送约 10 Hz 的速度与转向请求。A 端 GPIO15 / GPIO16 预留给 STM32。
+          - 源码包含配对工具、硬件说明、历史实测对照和离线测试。请在本机生成配对密钥后分别编译 A、B 应用。
+
+          **验证范围**　两端通过 ESP-IDF 6.1 编译及镜像校验。电脑端回放验证 21,342 帧和 600 条模拟回执。历史曲线来自广播诊断版本。当前版本尚未完成双板无线及 STM32 实机联调，请先断开动力进行台架验证。
+          NOTES
+          gh release create v0.1.0-rc1 --target 89fa333d1e989ff86065f1263cb2b695e38e430e --prerelease --title 'ESP-NOW LiDAR v0.1.0-rc1 · 九帧双向通信台架版' --notes-file notes.md
+          gh release view v0.1.0-rc1 --json url,isPrerelease,tagName
