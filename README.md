@@ -42,3 +42,7 @@ python pc/bridge.py COMx --seconds 10 --out scan.bin
 - [三米有隔断环境的天线对照](data/antenna.csv) · [分档统计方法、已知限制与验收](docs/validation.md)
 
 公开资料仅保留汇总和代码。仓库不包含设备配对材料、私有镜像、原始空间点云和电脑日志。
+
+## 许可证
+
+本项目采用 [MIT License](LICENSE)。Copyright (c) 2026 protein-zzy.
