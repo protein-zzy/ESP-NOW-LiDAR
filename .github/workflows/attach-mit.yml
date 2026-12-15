@@ -1,0 +1,30 @@
+name: Attach MIT license to v0.1.0-rc1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/attach-mit.yml']
+permissions:
+  contents: write
+jobs:
+  attach:
+    if: github.repository == 'protein-zzy/ESP-NOW-LiDAR' && github.event.before == 'aebee80df02047cccbde1ab882b1a601316e862d'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Attach only the MIT license and the licensed release sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: protein-zzy/ESP-NOW-LiDAR
+        run: |
+          set -eu
+          git init -q
+          git fetch --quiet --depth=1 https://github.com/protein-zzy/ESP-NOW-LiDAR.git aebee80df02047cccbde1ab882b1a601316e862d
+          git show FETCH_HEAD:LICENSE > LICENSE
+          grep -Fx 'Copyright (c) 2026 protein-zzy' LICENSE
+          zip=ESP-NOW-LiDAR-v0.1.0-rc1-MIT.zip
+          git archive --format=zip --prefix=ESP-NOW-LiDAR-v0.1.0-rc1/ -o "$zip" FETCH_HEAD -- .gitignore README.md LICENSE CMakeLists.txt sdkconfig.defaults pair.py data/aggregation-3-7.csv data/aggregation-4-10.csv data/aggregation-4-12.csv data/antenna.csv docs/curves.svg docs/protocol.md docs/validation.md main/CMakeLists.txt main/bridge.c main/link.h pc/bridge.py pc/requirements.txt tests/link_test.c tests/test_bridge.py
+          test "$(unzip -Z1 "$zip" | grep -vc '/$')" = 20
+          gh release upload v0.1.0-rc1 LICENSE "$zip"
+          gh release view v0.1.0-rc1 --json assets --jq '.assets[].name' > assets.txt
+          grep -Fx LICENSE assets.txt
+          grep -Fx "$zip" assets.txt
